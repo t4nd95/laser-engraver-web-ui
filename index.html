@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lazer kazıma kontrol paneli</title>
+<meta name="claude:search" content="Web tabanlı, sade bir CNC lazer kazıma kontrol paneli. GRBL denetleyicisine tarayıcıdan bağlanır, X/Y eksenlerini hareket ettirir, görsel veya SVG dosyasından arka planı kaldırıp boyut önererek G-code üretir, takım yolunu koyu bir çalışma alanında önizler, işi gönderir ve konum ile ilerlemeyi canlı gösterir. Profesyonel makine kontrol yazılımı görünümündedir ve yerleşik bir GRBL simülatörü vardır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%232456e6%22/%3E%3Ccircle cx=%2212%22 cy=%2214%22 r=%223%22 fill=%22%23ff5357%22/%3E%3Cpath d=%22M12 3v8%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 9.5V20h12V9.5"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol>
+  <symbol id="i-origin" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M10 14l8-8M13 6h5v5"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 2.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+  <symbol id="i-resume" viewBox="0 0 24 24"><path d="M5 5v14" stroke-width="2.5"/><path d="M10 5v14l10-7z" fill="currentColor"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 17h7"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</defs></svg>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M8 3h8l-1.5 4h-5z" fill="currentColor"/><circle cx="12" cy="15" r="2.2" fill="#ff5357" stroke="none"/><path d="M4 20h16" stroke-dasharray="2.5 2"/></svg></div>
+    <h1>Lazer kazıma</h1>
+  </div>
+  <div class="conn">
+    <label class="sr" for="transport">Bağlantı türü</label>
+    <select id="transport">
+      <option value="serial">USB seri port</option>
+      <option value="sim">Simülatör</option>
+    </select>
+    <button id="btnConn" class="btn accent"><svg class="ic"><use href="#i-plug"/></svg><span id="connTxt">Bağlan</span></button>
+  </div>
+  <div id="stateBadge" class="badge b-off">Bağlı değil</div>
+  <button id="btnSettings" class="btn icon" title="Ayarlar" aria-label="Ayarlar"><svg class="ic"><use href="#i-gear"/></svg></button>
+  <button id="estop" class="estop" title="Yazılımsal acil durdurma (Esc)">Acil durdur</button>
+</header>
+
+<div id="alarm" class="alarm" hidden>
+  <div><b id="alarmT">Alarm</b> <span id="alarmD"></span></div>
+  <div class="row">
+    <button id="alUnlock" class="btn sm">Kilidi aç</button>
+    <button id="alHome" class="btn sm">Referansa git</button>
+  </div>
+</div>
+
+<main>
+  <aside class="col left">
+    <section class="card">
+      <div class="dro">
+        <div class="ax"><span class="al">X</span><b id="wx">0.000</b><small>mm</small></div>
+        <div class="ax"><span class="al">Y</span><b id="wy">0.000</b><small>mm</small></div>
+      </div>
+      <div class="meta">
+        <span id="kLaser"><span class="dot"></span>Kapalı</span>
+        <span><b id="kFeed">0</b> mm/dk</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="jog" id="jog">
+        <button data-j="-1,1" aria-label="Sol üst">↖</button>
+        <button data-j="0,1" aria-label="Y artı">Y+</button>
+        <button data-j="1,1" aria-label="Sağ üst">↗</button>
+        <button data-j="-1,0" aria-label="X eksi">X−</button>
+        <button id="jogHome" class="c" aria-label="İş sıfırına git" title="İş sıfırına git"><svg class="ic"><use href="#i-target"/></svg></button>
+        <button data-j="1,0" aria-label="X artı">X+</button>
+        <button data-j="-1,-1" aria-label="Sol alt">↙</button>
+        <button data-j="0,-1" aria-label="Y eksi">Y−</button>
+        <button data-j="1,-1" aria-label="Sağ alt">↘</button>
+      </div>
+      <div class="seg" id="steps" aria-label="Adım (mm)">
+        <button data-s="0.1">0.1</button><button data-s="1">1</button><button data-s="10" class="on">10</button><button data-s="50">50</button>
+      </div>
+      <p class="cap">Adım (mm) · klavye ok tuşları</p>
+      <div class="tools">
+        <button id="bHome" class="btn" title="Referans ($H)"><svg class="ic"><use href="#i-home"/></svg>Referans</button>
+        <button id="bUnlock" class="btn" title="Kilidi aç ($X)"><svg class="ic"><use href="#i-unlock"/></svg>Kilit aç</button>
+        <button id="bZero" class="btn" title="Bu konumu iş sıfırı yap"><svg class="ic"><use href="#i-target"/></svg>Sıfırla</button>
+        <button id="bGoZero" class="btn" title="İş sıfırına git"><svg class="ic"><use href="#i-origin"/></svg>Sıfıra git</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="col view">
+    <div class="viewbar">
+      <div class="jobinfo"><b id="jobName">İş yüklenmedi</b><span id="jobStats"></span></div>
+      <div class="row">
+        <button id="fitJob" class="btn icon sm" title="İşe sığdır" aria-label="İşe sığdır"><svg class="ic"><use href="#i-fit"/></svg></button>
+        <button id="fitArea" class="btn icon sm" title="Tüm çalışma alanı" aria-label="Tüm çalışma alanı"><svg class="ic"><use href="#i-grid"/></svg></button>
+        <button id="bCopy" class="btn icon sm" title="G-code'u kopyala" aria-label="G-code'u kopyala" disabled><svg class="ic"><use href="#i-copy"/></svg></button>
+        <button id="bSave" class="btn icon sm" title="G-code indir (.nc)" aria-label="G-code indir" disabled><svg class="ic"><use href="#i-down"/></svg></button>
+      </div>
+    </div>
+    <div id="cv" class="cv">
+      <canvas id="cvBase"></canvas><canvas id="cvProg"></canvas><canvas id="cvHead"></canvas>
+      <div id="cursorPos" class="cpos"></div>
+    </div>
+    <div class="progress">
+      <div class="bar"><i id="pBar"></i></div>
+      <div class="ptext">
+        <b id="pPct">0%</b>
+        <span id="pLines">0 / 0 satır</span>
+        <span class="sp"></span>
+        <span>Geçen <b id="pEl">00:00</b></span>
+        <span>Kalan <b id="pRem">—</b></span>
+      </div>
+    </div>
+  </section>
+
+  <aside class="col right">
+    <section class="card job">
+      <label class="drop" id="drop" for="file">
+        <svg class="ic"><use href="#i-upload"/></svg>
+        <span><b>Dosya seç</b><small>Görsel, SVG veya G-code</small></span>
+        <input type="file" id="file" accept=".png,.jpg,.jpeg,.bmp,.gif,.webp,.svg,.nc,.gcode,.gc,.ngc,.tap,.txt">
+      </label>
+
+      <div id="imgOpts" class="opts" hidden>
+        <button type="button" id="bPrep" class="thumbs" title="Görseli hazırla"><canvas id="thumb"></canvas><span class="edit">Düzenle</span></button>
+        <div class="sizeline"><span>Boyut</span><b id="iSize">—</b></div>
+        <input id="iW" type="hidden" value="50"><input id="iH" type="hidden" value="50">
+        <div class="grid2">
+          <div class="field"><label class="lbl" for="iSmax">Güç (S)</label><input id="iSmax" type="number" min="1" value="600"></div>
+          <div class="field"><label class="lbl" for="iF">Hız (mm/dk)</label><input id="iF" type="number" min="10" value="2000"></div>
+        </div>
+      </div>
+
+      <div id="svgOpts" class="opts" hidden>
+        <div class="grid2">
+          <div class="field"><label class="lbl" for="sW">Genişlik (mm)</label><input id="sW" type="number" min="1" value="60"></div>
+          <div class="field"><label class="lbl" for="sS">Güç (S)</label><input id="sS" type="number" min="1" value="800"></div>
+          <div class="field"><label class="lbl" for="sF">Hız (mm/dk)</label><input id="sF" type="number" min="10" value="1000"></div>
+          <div class="field"><label class="lbl" for="sPass">Geçiş</label><input id="sPass" type="number" min="1" max="20" value="1"></div>
+        </div>
+      </div>
+
+      <details id="commonOpts" class="adv" open hidden>
+        <summary>Konum ve ayna<svg class="ic"><use href="#i-chev"/></svg></summary>
+        <div class="grid2">
+          <div class="field"><label class="lbl" for="oX">X (mm)</label><input id="oX" type="number" step="1" value="0"></div>
+          <div class="field"><label class="lbl" for="oY">Y (mm)</label><input id="oY" type="number" step="1" value="0"></div>
+          <label class="chk"><input id="mX" type="checkbox"> Ayna (sağ-sol)</label>
+          <label class="chk"><input id="mY" type="checkbox"> Ayna (alt-üst)</label>
+        </div>
+      </details>
+
+      <div class="run">
+        <button id="bStart" class="btn start"><svg class="ic"><use href="#i-play"/></svg>Başlat</button>
+        <div class="ctl">
+          <button id="bFrame" class="btn" title="Çerçeve: sınırları lazer kapalı dolaş"><svg class="ic"><use href="#i-frame"/></svg>Çerçeve</button>
+          <button id="bPause" class="btn" title="Duraklat"><svg class="ic"><use href="#i-pause"/></svg>Duraklat</button>
+          <button id="bResume" class="btn" title="Devam et"><svg class="ic"><use href="#i-resume"/></svg>Devam</button>
+          <button id="bStop" class="btn danger" title="İşi iptal et"><svg class="ic"><use href="#i-stop"/></svg>İptal</button>
+        </div>
+        <details class="adv">
+          <summary>Çalışırken hız ve güç<svg class="ic"><use href="#i-chev"/></svg></summary>
+          <div class="ov"><span>Hız</span><b id="ovF">100%</b><button data-ov="0x92">−</button><button data-ov="0x90">100</button><button data-ov="0x91">+</button></div>
+          <div class="ov"><span>Güç</span><b id="ovS">100%</b><button data-ov="0x9B">−</button><button data-ov="0x99">100</button><button data-ov="0x9A">+</button></div>
+        </details>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer class="status">
+  <ul class="safe" id="safe"></ul>
+  <button id="cToggle" class="btn sm ghost"><svg class="ic"><use href="#i-term"/></svg>Konsol</button>
+</footer>
+
+<section class="console" id="console" hidden>
+  <div class="conhead">
+    <h2>Konsol</h2>
+    <label class="chk"><input id="cStatus" type="checkbox"> Durum raporları</label>
+    <label class="chk"><input id="cJob" type="checkbox"> İş satırları</label>
+    <div class="row">
+      <button class="btn sm" data-cmd="$$">$$</button>
+      <button class="btn sm" data-cmd="$I">$I</button>
+      <button id="cClear" class="btn sm">Temizle</button>
+      <button id="cClose" class="btn icon sm" aria-label="Konsolu kapat"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+  </div>
+  <div id="log" class="log" role="log" aria-live="polite"></div>
+  <form id="cmdForm" class="cmd">
+    <label class="sr" for="cmd">Komut</label>
+    <input id="cmd" autocomplete="off" spellcheck="false" placeholder="G-code veya $ komutu">
+    <button class="btn accent sm">Gönder</button>
+  </form>
+</section>
+
+<dialog id="dlgPrep" class="prepdlg">
+  <form method="dialog" class="prep">
+    <div class="pv">
+      <div class="pvbar">
+        <div class="seg seg2" id="pvMode"><button type="button" data-v="after" class="on">Lazer önizleme</button><button type="button" data-v="before">Orijinal</button></div>
+        <span id="pvInfo"></span>
+      </div>
+      <div class="pvbox"><canvas id="pvCanvas"></canvas></div>
+    </div>
+    <div class="pc">
+      <h3>Görseli hazırla</h3>
+      <p class="hint" id="pHint"></p>
+      <section>
+        <h4>Arka plan</h4>
+        <label class="chk"><input id="pBg" type="checkbox" checked> Arka planı kaldır</label>
+        <div class="field"><label class="lbl" for="pTol">Hassasiyet</label><input id="pTol" type="range" min="2" max="40" value="10"></div>
+        <label class="chk"><input id="pCrop" type="checkbox"> Boş kenarları kırp (boyutu değiştirir)</label>
+      </section>
+      <section>
+        <h4>Ton</h4>
+        <div class="field"><label class="lbl" for="pBri">Parlaklık</label><input id="pBri" type="range" min="-100" max="100" value="0"></div>
+        <div class="field"><label class="lbl" for="pCon">Kontrast</label><input id="pCon" type="range" min="-100" max="100" value="0"></div>
+        <div class="field"><label class="lbl" for="pWhite">Beyaz temizleme</label><input id="pWhite" type="range" min="0" max="40" value="0"></div>
+        <div class="field"><label class="lbl" for="pSharp">Keskinlik</label><input id="pSharp" type="range" min="0" max="100" value="0"></div>
+        <label class="chk"><input id="pAuto" type="checkbox"> Otomatik seviye (tonları yay)</label>
+        <div class="grid2">
+          <div class="field"><label class="lbl" for="iMode">Lazer çıktısı</label>
+            <select id="iMode"><option value="threshold">Siyah-beyaz</option><option value="jarvis">Jarvis</option><option value="dither">Floyd–Steinberg</option><option value="atkinson">Atkinson</option><option value="gray">Gri tonlama</option></select></div>
+          <label class="chk"><input id="iInv" type="checkbox"> Ters çevir</label>
+        </div>
+        <div class="field"><label class="lbl" for="iTh">Eşik <b id="iThV">128</b></label><input id="iTh" type="range" min="0" max="255" value="128"></div>
+        <details class="adv">
+          <summary>Gelişmiş<svg class="ic"><use href="#i-chev"/></svg></summary>
+          <div class="grid2">
+            <div class="field"><label class="lbl" for="iRes">Çizgi / mm</label><input id="iRes" type="number" min="1" max="20" step="1" value="10"></div>
+            <div class="field"><label class="lbl" for="iSmin">Min güç (S)</label><input id="iSmin" type="number" min="0" value="0"></div>
+          </div>
+        </details>
+      </section>
+      <section>
+        <h4>Boyut (mm)</h4>
+        <div class="sizes" id="pSizes"></div>
+        <div class="grid2 xy">
+          <div class="field"><label class="lbl" for="pW">X genişlik (mm)</label><input id="pW" type="number" min="1" step="0.1" value="80"></div>
+          <div class="field"><label class="lbl" for="pH">Y yükseklik (mm)</label><input id="pH" type="number" min="1" step="0.1" value="80"></div>
+        </div>
+        <label class="chk"><input id="pLock" type="checkbox" checked> Oranı koru</label>
+      </section>
+      <div class="row end">
+        <button value="cancel" class="btn">Vazgeç</button>
+        <button value="ok" class="btn accent">Uygula</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgSafety">
+  <form method="dialog">
+    <h3>İşe başlamadan önce</h3>
+    <p>Lazer, yansıyan ışınla bile göze kalıcı zarar verebilir ve yangın çıkarabilir.</p>
+    <label class="chk box"><input type="checkbox" class="sc"> Koruyucu gözlük takılı</label>
+    <label class="chk box"><input type="checkbox" class="sc"> Havalandırma çalışıyor</label>
+    <label class="chk box"><input type="checkbox" class="sc"> Malzeme uygun (PVC, vinil değil)</label>
+    <label class="chk box"><input type="checkbox" class="sc"> Makine gözetim altında, söndürücü hazır</label>
+    <div class="row end">
+      <button value="cancel" class="btn">Vazgeç</button>
+      <button id="dlgGo" value="go" class="btn accent" disabled>Başlat</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgSettings">
+  <form method="dialog">
+    <h3>Ayarlar</h3>
+    <div class="grid2">
+      <div class="field"><label class="lbl" for="stW">Çalışma alanı X (mm)</label><input id="stW" type="number" min="10" value="400"></div>
+      <div class="field"><label class="lbl" for="stH">Çalışma alanı Y (mm)</label><input id="stH" type="number" min="10" value="400"></div>
+      <div class="field"><label class="lbl" for="stS">Maks. lazer gücü ($30)</label><input id="stS" type="number" min="1" value="1000"></div>
+      <div class="field"><label class="lbl" for="jogFeed">Jog hızı (mm/dk)</label><input id="jogFeed" type="number" min="10" step="100" value="2000"></div>
+      <div class="field"><label class="lbl" for="baud">Baud hızı</label>
+        <select id="baud"><option>115200</option><option>250000</option><option>57600</option><option>9600</option></select></div>
+      <div class="field"><label class="lbl" for="stSim">Simülatör hızı</label>
+        <select id="stSim"><option value="1">×1</option><option value="5">×5</option><option value="20" selected>×20</option><option value="100">×100</option></select></div>
+    </div>
+    <p class="hint">Bağlanınca $130, $131 ve $30 denetleyiciden okunur. Yazılımsal durdurma, donanım acil stop butonunun yerine geçmez.</p>
+    <div class="row end"><button type="button" id="stReset" class="btn" style="margin-right:auto">Varsayılanlara dön</button><button value="cancel" class="btn">Vazgeç</button><button value="ok" class="btn accent">Kaydet</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="js/ayarlar.js"></script>
+<script src="js/serial.js"></script>
+<script src="js/simulator.js"></script>
+<script src="js/grbl.js"></script>
+<script src="js/gcode-gen.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/prep.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

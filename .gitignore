@@ -1,0 +1,21 @@
+# Arşiv ve yedek kopyalar
+*.zip
+*.rar
+*.7z
+*.bak
+*~
+
+# İşletim sistemi / editör dosyaları
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Yerel ortam ve gizli bilgiler
+.env
+*.log
+node_modules/
+
+# Claude yerel ayarları
+.claude/
